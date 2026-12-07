@@ -20,12 +20,17 @@ CRUD = ROOT / "engine" / "crud.py"
 
 #: the engine name budsim's `engine_ops/bud_decision.py` and budcluster's `ENGINE_PROCESSORS` both key on
 ENGINE_NAME = "bud-decision"
-#: spec 031 D-41. `decision:kev` joins them with runtime v0.2.0 (D-43), which Kev's kept states need.
+#: spec 031 D-41: the DM4 families lead the list; DM5 (D-55) adds every family the pinned catalog seeds, which
+#: `test_decision_runtime_catalog` ties to models.json
 ARCHITECTURES = ["decision:laya", "decision:julia", "decision:gliner"]
+#: the runtime release the rows run, the same release whose models.json is pinned (v0.2.1, 2026-12-07); its catalog
+#: lists max_row_tokens and cache_salt, so budsim uses them and the state-keeping families are listed
+#: (test_decision_runtime_catalog)
+VERSION = "0.2.1"
 #: CONTRACTS C9: the published images, one per device architecture
 IMAGES = {
-    "CUDA": "registry.bud.studio/runtime/decision-runtime-cuda:0.1.0",
-    "CPU": "registry.bud.studio/runtime/decision-runtime-cpu:0.1.0",
+    "CUDA": f"registry.bud.studio/runtime/decision-runtime-cuda:{VERSION}",
+    "CPU": f"registry.bud.studio/runtime/decision-runtime-cpu:{VERSION}",
 }
 
 
@@ -40,14 +45,15 @@ def test_the_runtime_is_listed_for_cuda_and_cpu_at_its_published_images():
     """One version per device architecture, at the image the runtime's release publishes (CONTRACTS C9)."""
     versions = _engine(ENGINE_NAME)["versions"]
     assert {v["device_architecture"]: v["container_image"] for v in versions} == IMAGES
-    assert {v["version"] for v in versions} == {"0.1.0"}
+    assert {v["version"] for v in versions} == {VERSION}
 
 
 def test_every_version_lists_the_decision_family_keys():
-    """The lookup is by `decision:<family>` alone, so each version must carry all three keys."""
+    """The lookup is by `decision:<family>` alone, so each version must carry the DM4 keys first."""
     for version in _engine(ENGINE_NAME)["versions"]:
         (compatibility,) = version["compatibilities"]
-        assert compatibility["architecture"] == ARCHITECTURES
+        assert compatibility["architecture"][:3] == ARCHITECTURES
+        assert len(set(compatibility["architecture"])) == len(compatibility["architecture"])
         assert compatibility["supported_endpoints"] == ["DECISIONS"]
         # No KV feature and no parser rule: the runtime holds no KV cache and answers no chat
         assert compatibility["features"] == []
@@ -61,8 +67,9 @@ def test_the_keys_name_no_hf_architecture_class():
         for compatibility in version["compatibilities"]
         for arch in compatibility["architecture"]
     }
-    assert not classes & set(ARCHITECTURES)
-    assert all(key.startswith("decision:") for key in ARCHITECTURES)
+    keys = set(_engine(ENGINE_NAME)["versions"][0]["compatibilities"][0]["architecture"])
+    assert not classes & keys
+    assert all(key.startswith("decision:") for key in keys)
 
 
 def test_the_runtime_is_never_offered_for_a_chat_model_that_also_serves_decisions():

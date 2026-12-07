@@ -29,6 +29,7 @@ from .a2a_registry.routes import a2a_registry_router
 from .auth.routes import auth_router
 from .commons.config import app_settings, secrets_settings
 from .commons.exceptions import SeederException
+from .decision_catalog.routes import decision_catalog_router
 from .engine.routes import engine_router
 from .eval.routes import eval_router
 from .guardrails.routes import guardrail_router
@@ -103,3 +104,4 @@ app.include_router(model_router)
 app.include_router(guardrail_router)
 app.include_router(provider_router)
 app.include_router(a2a_registry_router)
+app.include_router(decision_catalog_router)
