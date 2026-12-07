@@ -30,7 +30,8 @@ Pure functions, no database: the seeder and the tests share them. ``rows`` turns
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Set, Tuple
+import re
+from typing import Any, Dict, Iterable, Iterator, List, Mapping, Optional, Set, Tuple
 
 
 SCHEMA = "bud-decision-runtime/models/1"
@@ -87,12 +88,14 @@ def load(path: str) -> Dict[str, Any]:
 
 
 def repo_key(repo: Optional[str]) -> str:
-    """Normalise a Hugging Face repository id as the lookup compares it: lower case, no host, no surrounding slashes."""
-    value = str(repo or "").strip()
-    for prefix in ("https://huggingface.co/", "http://huggingface.co/", "huggingface.co/", "hf://"):
-        if value.lower().startswith(prefix):
-            value = value[len(prefix) :]
-    return value.strip("/ ").lower()
+    """Normalise a Hugging Face repository id as the lookup compares it.
+
+    Lower case, no scheme or host (``huggingface.co``, ``hf.co``, ``www.``, ``hf://``), and only ``org/name``: a
+    ``/tree/<rev>`` or ``/blob/...`` suffix of a pasted URL is dropped.
+    """
+    value = str(repo or "").strip().lower()
+    value = re.sub(r"^(hf://|(https?://)?(www\.)?(huggingface\.co|hf\.co)/)", "", value)
+    return "/".join(value.strip("/ ").split("/")[:2])
 
 
 def seedable(entry: Mapping[str, Any]) -> Tuple[bool, str]:
@@ -113,7 +116,9 @@ def seedable(entry: Mapping[str, Any]) -> Tuple[bool, str]:
 def _check(catalog: Mapping[str, Any]) -> Tuple[str, List[str]]:
     if catalog.get("schema") != SCHEMA:
         raise CatalogError(f"the catalog's schema is '{catalog.get('schema')}', not '{SCHEMA}'")
-    engine = catalog.get("engine") if isinstance(catalog.get("engine"), Mapping) else {}
+    engine: Mapping[str, Any] = catalog.get("engine") or {}
+    if not isinstance(engine, Mapping):
+        engine = {}
     version = str(engine.get("version") or "")
     if not version:
         raise CatalogError("the catalog names no engine version")
@@ -126,7 +131,8 @@ def decision_options(
     """Build the block budapp stores on the model (FRD D-52)."""
     allowed = [str(k) for k in family.get("options") or []]
     out: Dict[str, Any] = {k: entry.get(k) for k in OPTION_FIELDS if k in entry}
-    out["keeps_state"] = bool(entry.get("keeps_state", family.get("keeps_state", False)))
+    keeps_state = entry.get("keeps_state")
+    out["keeps_state"] = bool(family.get("keeps_state", False) if keeps_state is None else keeps_state)
     out["options"] = {k: v for k, v in dict(entry.get("options") or {}).items() if k in allowed}
     out["bases"] = dict(entry.get("bases") or {})
     out["allowed_options"] = allowed
@@ -163,6 +169,33 @@ def _unlisted(entry: Mapping[str, Any], listed: Optional[Set[str]]) -> Optional[
     return None
 
 
+def _families(catalog: Mapping[str, Any]) -> Mapping[str, Any]:
+    families = catalog.get("families") or {}
+    return families if isinstance(families, Mapping) else {}
+
+
+def _walk(
+    catalog: Mapping[str, Any], listed_families: Optional[Set[str]]
+) -> Iterator[Tuple[Mapping[str, Any], Optional[Mapping[str, Any]], str]]:
+    """Yield ``(entry, family, reason)`` for every entry: ``family`` when it is seeded, else why not (empty reason)."""
+    families = _families(catalog)
+    seen: Set[str] = set()
+    for entry in catalog.get("models") or []:
+        ok, reason = seedable(entry)
+        family = families.get(entry.get("family")) if ok else None
+        if ok and not isinstance(family, Mapping):
+            ok, reason = False, f"its family '{entry.get('family')}' is not defined in the catalog"
+        unlisted = _unlisted(entry, listed_families) if ok else None
+        if unlisted:
+            ok, reason = False, unlisted
+        if ok:
+            key = repo_key(entry["repo"])
+            if key in seen:
+                ok, reason = False, f"an earlier entry already seeds the repository '{key}'"
+            seen.add(key)
+        yield entry, (family if ok else None), reason
+
+
 def rows(catalog: Mapping[str, Any], listed_families: Optional[Set[str]] = None) -> List[Dict[str, Any]]:
     """Return the ``decision_model`` rows of a catalog: seedable entries, one per repository (the first wins).
 
@@ -170,24 +203,15 @@ def rows(catalog: Mapping[str, Any], listed_families: Optional[Set[str]] = None)
     seeds every family.
     """
     runtime, features = _check(catalog)
-    families = catalog.get("families") if isinstance(catalog.get("families"), Mapping) else {}
     out: List[Dict[str, Any]] = []
-    seen = set()
-    for entry in catalog.get("models") or []:
-        ok, _ = seedable(entry)
-        ok = ok and _unlisted(entry, listed_families) is None
-        family = families.get(entry.get("family")) if ok else None
+    for entry, family, _ in _walk(catalog, listed_families):
         if family is None:
             continue
-        key = repo_key(entry["repo"])
-        if key in seen:
-            continue
-        seen.add(key)
         opts = decision_options(entry, family, runtime, features)
         out.append(
             {
                 "repo": str(entry["repo"]),
-                "repo_key": key,
+                "repo_key": repo_key(entry["repo"]),
                 "name": str(entry.get("name") or entry["repo"]),
                 "revision": entry.get("revision"),
                 "decision_family": str(entry["family"]),
@@ -202,14 +226,8 @@ def rows(catalog: Mapping[str, Any], listed_families: Optional[Set[str]] = None)
 
 def skipped(catalog: Mapping[str, Any], listed_families: Optional[Set[str]] = None) -> List[Tuple[str, str]]:
     """``(repo, reason)`` for every entry ``rows`` leaves out, for the seeder's log."""
-    families = catalog.get("families") if isinstance(catalog.get("families"), Mapping) else {}
-    out = []
-    for entry in catalog.get("models") or []:
-        ok, reason = seedable(entry)
-        if ok and entry.get("family") not in families:
-            ok, reason = False, f"its family '{entry.get('family')}' is not defined in the catalog"
-        if ok and _unlisted(entry, listed_families):
-            ok, reason = False, _unlisted(entry, listed_families)
-        if not ok:
-            out.append((str(entry.get("repo") or entry.get("name")), reason))
-    return out
+    return [
+        (str(entry.get("repo") or entry.get("name")), reason)
+        for entry, family, reason in _walk(catalog, listed_families)
+        if family is None
+    ]

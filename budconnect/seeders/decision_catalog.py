@@ -45,9 +45,18 @@ class DecisionCatalogSeeder(BaseSeeder):
         rows = catalog.rows(raw, listed_families=listed)
         for repo, reason in catalog.skipped(raw, listed_families=listed):
             logger.debug("decision catalog: %s not seeded: %s", repo, reason)
+        if not listed or not rows:
+            # No engine row lists a family, or nothing passed the filter: far likelier a broken engines.json or pin
+            # than a runtime that dropped every model, so keep the catalog rather than empty it.
+            logger.warning(
+                "decision catalog: %d of %d models seedable (%d families listed); not removing any rows",
+                len(rows),
+                len(raw.get("models") or []),
+                len(listed),
+            )
         with DecisionModelCRUD() as crud:
             written = crud.upsert_many(rows)
-            removed = crud.delete_absent({r["repo_key"] for r in rows})
+            removed = crud.delete_absent({r["repo_key"] for r in rows}) if listed and rows else 0
         logger.info(
             "decision catalog: %d models from runtime %s (%d skipped, %d removed)",
             written,
