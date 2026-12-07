@@ -359,7 +359,7 @@ def test_state_keeping_families_are_listed_only_with_the_salt():
     """D-43/D-56: a family that keeps states shares them across tenants without the runtime's cache salt.
 
     A row has the salt only when the catalog lists it AND the row runs the catalog's release: the catalog's features
-    are its own release's (Bud-Decision-Runtime#16: v0.2.0 has no salt).
+    are its own release's (Bud-Decision-Runtime#16: v0.2.0 has no salt; v0.2.1 has).
     """
     raw = cat.load(PINNED)
     keeps = {f for f, spec in raw["families"].items() if spec.get("keeps_state")}
@@ -389,3 +389,18 @@ def test_the_listed_families_are_those_engines_json_lists():
     assert listed and all(":" not in f for f in listed)
 
 
+
+
+def test_the_rows_run_the_pinned_release_and_list_every_seedable_family():
+    """The pin is a release's own asset and the rows run that release, so every family it seeds is deployable.
+
+    That includes the state-keeping ones: the release carries the tenant salt (D-56).
+    """
+    raw = cat.load(PINNED)
+    assert "cache_salt" in raw["engine"]["features"]
+    assert json.loads(SOURCE.read_text())["release"] == "v" + raw["engine"]["version"]
+    seedable = {r["decision_family"] for r in cat.rows(raw)}
+    for version in _bud_decision()["versions"]:
+        assert version["version"] == raw["engine"]["version"]
+        (compat,) = version["compatibilities"]
+        assert {k.split(":", 1)[1] for k in compat["architecture"]} == seedable

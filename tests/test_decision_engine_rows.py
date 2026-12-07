@@ -23,11 +23,10 @@ ENGINE_NAME = "bud-decision"
 #: spec 031 D-41: the DM4 families lead the list; DM5 (D-55) adds every family the pinned catalog seeds, which
 #: `test_decision_runtime_catalog` ties to models.json
 ARCHITECTURES = ["decision:laya", "decision:julia", "decision:gliner"]
-#: the runtime version the pinned catalog was written by (CONTRACTS C11 `engine.version`)
-#: the newest published runtime release (v0.2.0, 2026-12-01). The pinned catalog may describe a later, unreleased one
-#: (Bud-Decision-Runtime#16): budsim then uses none of its features on these rows, and the state-keeping families
-#: wait for a release with the salt (test_decision_runtime_catalog).
-VERSION = "0.2.0"
+#: the runtime release the rows run, the same release whose models.json is pinned (v0.2.1, 2026-12-07); its catalog
+#: lists max_row_tokens and cache_salt, so budsim uses them and the state-keeping families are listed
+#: (test_decision_runtime_catalog)
+VERSION = "0.2.1"
 #: CONTRACTS C9: the published images, one per device architecture
 IMAGES = {
     "CUDA": f"registry.bud.studio/runtime/decision-runtime-cuda:{VERSION}",
