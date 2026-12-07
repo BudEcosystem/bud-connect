@@ -1760,15 +1760,47 @@
         "name": "bud-decision",
         "versions": [
             {
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "device_architecture": "CUDA",
-                "container_image": "registry.bud.studio/runtime/decision-runtime-cuda:0.1.0",
+                "container_image": "registry.bud.studio/runtime/decision-runtime-cuda:0.2.0",
                 "compatibilities": [
                     {
                         "architecture": [
                             "decision:laya",
                             "decision:julia",
-                            "decision:gliner"
+                            "decision:gliner",
+                            "decision:aurelis",
+                            "decision:bosun",
+                            "decision:cerno",
+                            "decision:clef",
+                            "decision:clm",
+                            "decision:code_readout",
+                            "decision:crivo",
+                            "decision:decider",
+                            "decision:decision2",
+                            "decision:decisiontune",
+                            "decision:dinah",
+                            "decision:dmjepa",
+                            "decision:gevva",
+                            "decision:gs1",
+                            "decision:intern",
+                            "decision:jegue",
+                            "decision:jevk5lite",
+                            "decision:jevstyle",
+                            "decision:kodiak",
+                            "decision:nari",
+                            "decision:nirnayaflash",
+                            "decision:openjev",
+                            "decision:rlcd",
+                            "decision:rsijev",
+                            "decision:saina",
+                            "decision:standardone",
+                            "decision:thisthat",
+                            "decision:valen",
+                            "decision:vela",
+                            "decision:vera",
+                            "decision:veraspark",
+                            "decision:von"
                         ],
                         "supported_endpoints": [
                             "DECISIONS"
@@ -1778,15 +1810,47 @@
                 ]
             },
             {
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "device_architecture": "CPU",
-                "container_image": "registry.bud.studio/runtime/decision-runtime-cpu:0.1.0",
+                "container_image": "registry.bud.studio/runtime/decision-runtime-cpu:0.2.0",
                 "compatibilities": [
                     {
                         "architecture": [
                             "decision:laya",
                             "decision:julia",
-                            "decision:gliner"
+                            "decision:gliner",
+                            "decision:aurelis",
+                            "decision:bosun",
+                            "decision:cerno",
+                            "decision:clef",
+                            "decision:clm",
+                            "decision:code_readout",
+                            "decision:crivo",
+                            "decision:decider",
+                            "decision:decision2",
+                            "decision:decisiontune",
+                            "decision:dinah",
+                            "decision:dmjepa",
+                            "decision:gevva",
+                            "decision:gs1",
+                            "decision:intern",
+                            "decision:jegue",
+                            "decision:jevk5lite",
+                            "decision:jevstyle",
+                            "decision:kodiak",
+                            "decision:nari",
+                            "decision:nirnayaflash",
+                            "decision:openjev",
+                            "decision:rlcd",
+                            "decision:rsijev",
+                            "decision:saina",
+                            "decision:standardone",
+                            "decision:thisthat",
+                            "decision:valen",
+                            "decision:vela",
+                            "decision:vera",
+                            "decision:veraspark",
+                            "decision:von"
                         ],
                         "supported_endpoints": [
                             "DECISIONS"

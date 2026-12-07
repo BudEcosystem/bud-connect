@@ -1,0 +1,6 @@
+{
+  "repository": "BudEcosystem/Bud-Decision-Runtime",
+  "path": "engine/catalog/models.json",
+  "commit": "74a894295dc9f6c47e982312f67df6b2c5ce7e6c",
+  "note": "PR #15 head; replace with the release asset when the runtime release that publishes models.json is out"
+}

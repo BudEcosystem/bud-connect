@@ -18,6 +18,8 @@
 
 from budmicroframe.shared.psql_service import PSQLBase as PSQLBase
 
+from ..decision_catalog.models import DecisionModel as DecisionModel
+
 # Import specific models instead of using wildcard import to avoid F403 error
 from ..engine.models import (
     Engine as Engine,
