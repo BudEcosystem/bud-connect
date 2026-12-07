@@ -65,3 +65,8 @@ pyarrow<26
 pandas<2.0.0,>=1.5.0
 datasets<4.0.0,>=2.12.0
 tiktoken
+
+# opentelemetry 1.46.0 made _logs.get_logger's arguments keyword-only; FastAPI >= 0.165's built-in telemetry still
+# passes them positionally, so every request 500s (TypeError). Cap until FastAPI follows.
+opentelemetry-api < 1.46
+opentelemetry-sdk < 1.46
