@@ -1888,5 +1888,46 @@
                 ]
             }
         ]
+    },
+    {
+        "name": "sdcpp",
+        "versions": [
+            {
+                "version": "0.1.0",
+                "device_architecture": "CUDA",
+                "container_image": "registry.bud.studio/runtime/sdcpp-cuda:0.1.0",
+                "compatibilities": [
+                    {
+                        "architecture": [
+                            "diffusion:sd1",
+                            "diffusion:sd2",
+                            "diffusion:sdxl"
+                        ],
+                        "supported_endpoints": [
+                            "IMAGE_GENERATION"
+                        ],
+                        "features": []
+                    }
+                ]
+            },
+            {
+                "version": "0.1.0",
+                "device_architecture": "CPU",
+                "container_image": "registry.bud.studio/runtime/sdcpp-cpu:0.1.0",
+                "compatibilities": [
+                    {
+                        "architecture": [
+                            "diffusion:sd1",
+                            "diffusion:sd2",
+                            "diffusion:sdxl"
+                        ],
+                        "supported_endpoints": [
+                            "IMAGE_GENERATION"
+                        ],
+                        "features": []
+                    }
+                ]
+            }
+        ]
     }
 ]
