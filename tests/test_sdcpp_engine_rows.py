@@ -21,13 +21,16 @@ CRUD = ROOT / "engine" / "crud.py"
 
 #: the engine name budsim's `engine_ops/sdcpp.py` and budcluster's `ENGINE_PROCESSORS` both key on
 ENGINE_NAME = "sdcpp"
-#: spec 035 IG1: the UNet families the simulator calibrates
-ARCHITECTURES = ["diffusion:sd1", "diffusion:sd2", "diffusion:sdxl"]
-#: the fork release `bud-v0.1.0` (BudEcosystem/stable-diffusion.cpp, 2026-12-09)
-VERSION = "0.1.0"
+#: spec 035 IG1: the UNet families the simulator calibrates (served on CUDA and CPU)
+UNET = ["diffusion:sd1", "diffusion:sd2", "diffusion:sdxl"]
+#: spec 035 IG3 (D-16): the DiT families, GPU-only (the simulator refuses them on CPU)
+DIT = ["diffusion:flux1", "diffusion:qwenimage"]
+ARCHITECTURES = {"CUDA": UNET + DIT, "CPU": UNET + ["diffusion:flux1"]}
+#: CUDA: `bud-v0.2.0` = 0.1.0 + F7 (diffusers FLUX.2 names, D-17); CPU stays at `bud-v0.1.0`
+VERSIONS = {"CUDA": "0.2.0", "CPU": "0.2.0"}
 IMAGES = {
-    "CUDA": f"registry.bud.studio/runtime/sdcpp-cuda:{VERSION}",
-    "CPU": f"registry.bud.studio/runtime/sdcpp-cpu:{VERSION}",
+    "CUDA": f"registry.bud.studio/runtime/sdcpp-cuda:{VERSIONS['CUDA']}",
+    "CPU": f"registry.bud.studio/runtime/sdcpp-cpu:{VERSIONS['CPU']}",
 }
 
 
@@ -50,13 +53,13 @@ def test_the_engine_is_listed_for_cuda_and_cpu_at_the_fork_images():
     versions = _engine(ENGINE_NAME)["versions"]
     assert len(versions) == 2
     assert {v["device_architecture"]: v["container_image"] for v in versions} == IMAGES
-    assert {v["version"] for v in versions} == {VERSION}
+    assert {v["device_architecture"]: v["version"] for v in versions} == VERSIONS
 
 
 def test_every_version_lists_exactly_the_diffusion_family_keys():
     for version in _engine(ENGINE_NAME)["versions"]:
         (compatibility,) = version["compatibilities"]
-        assert compatibility["architecture"] == ARCHITECTURES
+        assert compatibility["architecture"] == ARCHITECTURES[version["device_architecture"]]
         assert compatibility["supported_endpoints"] == ["IMAGE_GENERATION"]
         # No KV feature, no parser rule: the engine holds no KV cache and answers no chat
         assert compatibility["features"] == []
@@ -83,7 +86,7 @@ def test_the_keys_name_no_hf_architecture_class():
         for compatibility in version["compatibilities"]
         for arch in compatibility["architecture"]
     }
-    assert not classes & set(ARCHITECTURES)
+    assert not classes & set(UNET + DIT)
 
 
 def test_the_rows_are_architecture_matched_never_endpoint_matched():
