@@ -1893,9 +1893,9 @@
         "name": "sdcpp",
         "versions": [
             {
-                "version": "0.2.0",
+                "version": "0.3.0",
                 "device_architecture": "CUDA",
-                "container_image": "registry.bud.studio/runtime/sdcpp-cuda:0.2.0",
+                "container_image": "registry.bud.studio/runtime/sdcpp-cuda:0.3.0",
                 "compatibilities": [
                     {
                         "architecture": [
@@ -1903,6 +1903,8 @@
                             "diffusion:sd2",
                             "diffusion:sdxl",
                             "diffusion:flux1",
+                            "diffusion:flux2",
+                            "diffusion:zimage",
                             "diffusion:qwenimage"
                         ],
                         "supported_endpoints": [
@@ -1913,16 +1915,18 @@
                 ]
             },
             {
-                "version": "0.2.0",
+                "version": "0.3.0",
                 "device_architecture": "CPU",
-                "container_image": "registry.bud.studio/runtime/sdcpp-cpu:0.2.0",
+                "container_image": "registry.bud.studio/runtime/sdcpp-cpu:0.3.0",
                 "compatibilities": [
                     {
                         "architecture": [
                             "diffusion:sd1",
                             "diffusion:sd2",
                             "diffusion:sdxl",
-                            "diffusion:flux1"
+                            "diffusion:flux1",
+                            "diffusion:flux2",
+                            "diffusion:zimage"
                         ],
                         "supported_endpoints": [
                             "IMAGE_GENERATION"

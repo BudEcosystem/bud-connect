@@ -23,11 +23,13 @@ CRUD = ROOT / "engine" / "crud.py"
 ENGINE_NAME = "sdcpp"
 #: spec 035 IG1: the UNet families the simulator calibrates (served on CUDA and CPU)
 UNET = ["diffusion:sd1", "diffusion:sd2", "diffusion:sdxl"]
-#: spec 035 IG3 (D-16): the DiT families, GPU-only (the simulator refuses them on CPU)
-DIT = ["diffusion:flux1", "diffusion:qwenimage"]
-ARCHITECTURES = {"CUDA": UNET + DIT, "CPU": UNET + ["diffusion:flux1"]}
-#: CUDA: `bud-v0.2.0` = 0.1.0 + F7 (diffusers FLUX.2 names, D-17); CPU stays at `bud-v0.1.0`
-VERSIONS = {"CUDA": "0.2.0", "CPU": "0.2.0"}
+#: spec 035 IG3 (D-16) and IG4.2 (D-20): the DiT families; FLUX.1-schnell, FLUX.2 klein and Z-Image-Turbo have CPU
+#: runs, Qwen Image is GPU-only
+CPU_DIT = ["diffusion:flux1", "diffusion:flux2", "diffusion:zimage"]
+DIT = CPU_DIT + ["diffusion:qwenimage"]
+ARCHITECTURES = {"CUDA": UNET + DIT, "CPU": UNET + CPU_DIT}
+#: `bud-v0.3.0`: bud/main with upstream bb5af6a merged and gaia's patches ported (IG4.1, D-19)
+VERSIONS = {"CUDA": "0.3.0", "CPU": "0.3.0"}
 IMAGES = {
     "CUDA": f"registry.bud.studio/runtime/sdcpp-cuda:{VERSIONS['CUDA']}",
     "CPU": f"registry.bud.studio/runtime/sdcpp-cpu:{VERSIONS['CPU']}",
