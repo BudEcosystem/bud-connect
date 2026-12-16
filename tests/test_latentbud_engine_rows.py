@@ -41,3 +41,16 @@ def test_older_rows_keep_unbounded_behaviour():
     for row in _versions():
         if row["version"] != "0.4.0":
             assert "bounded_batching" not in (row.get("kv_features") or [])
+
+
+def test_vllm_lists_the_llm_reranker_architectures():
+    """List the seq-cls architectures vLLM serves decoder rerankers under (FRD-037 §6.1, D-7)."""
+    engines = [e for e in json.loads(ENGINES_JSON.read_text()) if e["name"] == "vllm"]
+    for row in engines[0]["versions"]:
+        if row["version"] == "0.12.0":
+            listed = set(row["compatibilities"][0]["architecture"])
+            assert {
+                "Qwen3ForSequenceClassification",
+                "Qwen2ForSequenceClassification",
+                "GemmaForSequenceClassification",
+            } <= listed
