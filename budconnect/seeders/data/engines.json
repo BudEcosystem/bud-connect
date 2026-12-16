@@ -1753,6 +1753,44 @@
                         "features": []
                     }
                 ]
+            },
+            {
+                "version": "0.4.0",
+                "device_architecture": "CUDA",
+                "container_image": "registry.bud.studio/runtime/latentbud-cuda:0.4.0",
+                "kv_features": [
+                    "bounded_batching"
+                ],
+                "compatibilities": [
+                    {
+                        "architecture": [],
+                        "supported_endpoints": [
+                            "EMBEDDING",
+                            "CLASSIFY",
+                            "RERANK"
+                        ],
+                        "features": []
+                    }
+                ]
+            },
+            {
+                "version": "0.4.0",
+                "device_architecture": "CPU",
+                "container_image": "registry.bud.studio/runtime/latentbud-cpu:0.4.0",
+                "kv_features": [
+                    "bounded_batching"
+                ],
+                "compatibilities": [
+                    {
+                        "architecture": [],
+                        "supported_endpoints": [
+                            "EMBEDDING",
+                            "CLASSIFY",
+                            "RERANK"
+                        ],
+                        "features": []
+                    }
+                ]
             }
         ]
     },

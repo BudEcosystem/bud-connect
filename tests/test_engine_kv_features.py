@@ -49,6 +49,8 @@ def test_the_feature_names_are_the_set_budsim_and_budcluster_know():
                 "cpu_offload_shm_per_copy",
                 "kv_fp8",
                 "tiering_fs",
+                # read by budsim and budcluster from the raw record (LatentBud sizing), not by the simulator's KV planner
+                "bounded_batching",
             }
         )
         == KV_FEATURES
