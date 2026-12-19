@@ -21,6 +21,10 @@ KV_FEATURES = frozenset(
         "cpu_offload_shm_per_copy",
         "kv_fp8",
         "tiering_fs",
+        # LatentBud >= 0.4.0 (bud-runtime FRD-027 §21): bounded admission and batching (--max-input-tokens,
+        # --queue-tokens, a --max-batch-tokens ceiling). budsim sizes such a record with its LatentBud plan and
+        # budcluster renders the limits; an engine without it keeps today's sizing and render.
+        "bounded_batching",
     }
 )
 
