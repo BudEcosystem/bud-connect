@@ -1,4 +1,4 @@
-"""stable-diffusion.cpp engine rows (bud-runtime spec 035, CONTRACTS C11, WP-IG1.3, TC-IG-04).
+"""stable-diffusion.cpp (`sdcpp`) engine rows.
 
 A diffusion checkpoint (SD1.x, SD2.x, SDXL) has no root ``config.json`` naming an HF architecture class. budmodel
 detects the family from ``model_index.json`` or the tensor names and budsim asks ``/engine/get-compatible-engines``
@@ -21,13 +21,58 @@ CRUD = ROOT / "engine" / "crud.py"
 
 #: the engine name budsim's `engine_ops/sdcpp.py` and budcluster's `ENGINE_PROCESSORS` both key on
 ENGINE_NAME = "sdcpp"
-#: spec 035 IG1: the UNet families the simulator calibrates (served on CUDA and CPU)
-UNET = ["diffusion:sd1", "diffusion:sd2", "diffusion:sdxl"]
-#: spec 035 IG3 (D-16): the DiT families, GPU-only (the simulator refuses them on CPU)
-DIT = ["diffusion:flux1", "diffusion:qwenimage"]
-ARCHITECTURES = {"CUDA": UNET + DIT, "CPU": UNET + ["diffusion:flux1"]}
-#: CUDA: `bud-v0.2.0` = 0.1.0 + F7 (diffusers FLUX.2 names, D-17); CPU stays at `bud-v0.1.0`
-VERSIONS = {"CUDA": "0.2.0", "CPU": "0.2.0"}
+#: the families the engine serves on each device, in the order engines.json lists them. A family is listed for CPU
+#: only when the simulator has CPU runs of it. `diffusion:sd3` (SD3 in diffusers layout) is left out on purpose:
+#: the engine cannot load it; SD3.5 is served as `diffusion:sd35`.
+CUDA_FAMILIES = [
+    "diffusion:sd1",
+    "diffusion:sd2",
+    "diffusion:sdxl",
+    "diffusion:flux1",
+    "diffusion:flux2",
+    "diffusion:zimage",
+    "diffusion:qwenimage",
+    "diffusion:pixart",
+    "diffusion:longcat",
+    "diffusion:ernie",
+    "diffusion:chroma",
+    "diffusion:boogu",
+    "diffusion:hidream",
+    "diffusion:ovis",
+    "diffusion:qwenimage21",
+    "diffusion:krea2",
+    "diffusion:flux1dev",
+    "diffusion:sd35",
+    "diffusion:flux3",
+    "diffusion:moss",
+    "diffusion:fibo2",
+    "diffusion:lens",
+    "diffusion:radiance",
+    "diffusion:l2p",
+    "diffusion:minit2i",
+    "diffusion:ph3",
+    "diffusion:minimaxh3",
+    "diffusion:anima",
+    "diffusion:mage",
+    "diffusion:ideogram4",
+    "diffusion:llada",
+    "diffusion:ming",
+    "diffusion:iris",
+    "diffusion:nucleus",
+]
+CPU_FAMILIES = [
+    "diffusion:sd1",
+    "diffusion:sd2",
+    "diffusion:sdxl",
+    "diffusion:flux1",
+    "diffusion:flux2",
+    "diffusion:zimage",
+    "diffusion:pixart",
+    "diffusion:ernie",
+]
+ARCHITECTURES = {"CUDA": CUDA_FAMILIES, "CPU": CPU_FAMILIES}
+#: the fork's release tag `bud-v0.3.0`
+VERSIONS = {"CUDA": "0.3.0", "CPU": "0.3.0"}
 IMAGES = {
     "CUDA": f"registry.bud.studio/runtime/sdcpp-cuda:{VERSIONS['CUDA']}",
     "CPU": f"registry.bud.studio/runtime/sdcpp-cpu:{VERSIONS['CPU']}",
@@ -73,7 +118,7 @@ def test_the_engine_carries_no_parser_rules():
 
 @pytest.mark.parametrize("engine", ["vllm", "latentbud", "bud-decision", "tensorzero"])
 def test_no_llm_or_other_engine_lists_a_diffusion_key(engine):
-    """TC-IG-04: no LLM architecture gets sdcpp, and no other engine answers `diffusion:*`."""
+    """No LLM architecture gets sdcpp, and no other engine answers `diffusion:*`."""
     for version in _engine(engine)["versions"]:
         for compatibility in version["compatibilities"]:
             assert not any(str(a).startswith("diffusion:") for a in compatibility.get("architecture", []))
@@ -86,7 +131,7 @@ def test_the_keys_name_no_hf_architecture_class():
         for compatibility in version["compatibilities"]
         for arch in compatibility["architecture"]
     }
-    assert not classes & set(UNET + DIT)
+    assert not classes & set(CUDA_FAMILIES)
 
 
 def test_the_rows_are_architecture_matched_never_endpoint_matched():
