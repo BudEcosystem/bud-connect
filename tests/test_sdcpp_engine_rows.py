@@ -27,7 +27,39 @@ UNET = ["diffusion:sd1", "diffusion:sd2", "diffusion:sdxl"]
 #: runs, Qwen Image is GPU-only
 CPU_DIT = ["diffusion:flux1", "diffusion:flux2", "diffusion:zimage"]
 DIT = CPU_DIT + ["diffusion:qwenimage"]
-ARCHITECTURES = {"CUDA": UNET + DIT, "CPU": UNET + CPU_DIT}
+#: spec 035 IG4.3 (FR-IG-22): the newer families, each entered after its own L40S run; PixArt and ERNIE-Image also
+#: have CPU runs. `diffusion:sd3` (SD3 in diffusers layout) stays out (D-18); SD3.5 enters as `sd35` (IG4.2 imports).
+IG43_CPU = ["diffusion:pixart", "diffusion:ernie"]
+IG43_CUDA = [
+    "diffusion:pixart",
+    "diffusion:longcat",
+    "diffusion:ernie",
+    "diffusion:chroma",
+    "diffusion:boogu",
+    "diffusion:hidream",
+    "diffusion:ovis",
+    "diffusion:qwenimage21",
+    "diffusion:krea2",
+    "diffusion:flux1dev",
+    "diffusion:sd35",
+    "diffusion:flux3",
+    "diffusion:moss",
+    "diffusion:fibo2",
+    "diffusion:lens",
+    "diffusion:radiance",
+    "diffusion:l2p",
+    "diffusion:minit2i",
+    "diffusion:ph3",
+    "diffusion:minimaxh3",
+    "diffusion:anima",
+    "diffusion:mage",
+    "diffusion:ideogram4",
+    "diffusion:llada",
+    "diffusion:ming",
+    "diffusion:iris",
+    "diffusion:nucleus",
+]
+ARCHITECTURES = {"CUDA": UNET + DIT + IG43_CUDA, "CPU": UNET + CPU_DIT + IG43_CPU}
 #: `bud-v0.3.0`: bud/main with upstream bb5af6a merged and gaia's patches ported (IG4.1, D-19)
 VERSIONS = {"CUDA": "0.3.0", "CPU": "0.3.0"}
 IMAGES = {

@@ -1987,7 +1987,34 @@
                             "diffusion:flux1",
                             "diffusion:flux2",
                             "diffusion:zimage",
-                            "diffusion:qwenimage"
+                            "diffusion:qwenimage",
+                            "diffusion:pixart",
+                            "diffusion:longcat",
+                            "diffusion:ernie",
+                            "diffusion:chroma",
+                            "diffusion:boogu",
+                            "diffusion:hidream",
+                            "diffusion:ovis",
+                            "diffusion:qwenimage21",
+                            "diffusion:krea2",
+                            "diffusion:flux1dev",
+                            "diffusion:sd35",
+                            "diffusion:flux3",
+                            "diffusion:moss",
+                            "diffusion:fibo2",
+                            "diffusion:lens",
+                            "diffusion:radiance",
+                            "diffusion:l2p",
+                            "diffusion:minit2i",
+                            "diffusion:ph3",
+                            "diffusion:minimaxh3",
+                            "diffusion:anima",
+                            "diffusion:mage",
+                            "diffusion:ideogram4",
+                            "diffusion:llada",
+                            "diffusion:ming",
+                            "diffusion:iris",
+                            "diffusion:nucleus"
                         ],
                         "supported_endpoints": [
                             "IMAGE_GENERATION"
@@ -2008,7 +2035,9 @@
                             "diffusion:sdxl",
                             "diffusion:flux1",
                             "diffusion:flux2",
-                            "diffusion:zimage"
+                            "diffusion:zimage",
+                            "diffusion:pixart",
+                            "diffusion:ernie"
                         ],
                         "supported_endpoints": [
                             "IMAGE_GENERATION"
